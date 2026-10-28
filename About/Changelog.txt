@@ -1,5 +1,9 @@
 # Changelog for Suppression
 
+1.7.0 - Mod updated for 1.7 and passed autotests
+Used DeepL to update translations for German, ChineseSimplified, French, Korean (한국어), Russian
+
+
 1.6.1 - Supression should no longer affect entities and shamblers
 
 

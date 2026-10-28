@@ -6,4 +6,15 @@
     <BuildType Name="Release" />
   </Configurations>
   <Project Path="SuppressionMod/SuppressionMod.csproj" />
+  <Folder Name="/XML/Languages/English/Keyed/">
+    <File Path="../Languages/English/Keyed/Text.xml" />
+  </Folder>
+  <Folder Name="/XML/About/">
+    <File Path="../About/about.xml" />
+  </Folder>
+  <Folder Name="/XML/Defs/ThingDefs/">
+    <File Path="../Defs/ThingDefs/Effecter_PawnSuppressed.xml" />
+    <File Path="../Defs/ThingDefs/Hediffs_Global_Suppression.xml" />
+    <File Path="../Defs/ThingDefs/Mote_MetaStatus_Suppressed.xml" />
+  </Folder>
 </Solution>

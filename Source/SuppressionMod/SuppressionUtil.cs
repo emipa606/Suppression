@@ -80,21 +80,6 @@ public static class SuppressionUtil
         return Math.Max(num * 3.2f, 0.01f);
     }
 
-    private static float TuneSeverity_FlatUpperRange(float damageSeverity)
-    {
-        return 1f - (float)Math.Pow(1f - damageSeverity, 9.0);
-    }
-
-    private static float TuneSeverity_HighLowerRange(float damageSeverity)
-    {
-        return (float)Math.Pow(damageSeverity, 0.66666668653488159);
-    }
-
-    private static float TuneSeverity_Linear(float damageSeverity)
-    {
-        return damageSeverity;
-    }
-
     private static float TuneSeverity_SmoothInOut(float damageSeverity)
     {
         var num = damageSeverity * damageSeverity;
@@ -102,40 +87,43 @@ public static class SuppressionUtil
         return (3f * num) + (-2f * num2);
     }
 
-    public static bool ShouldDuck(this Pawn pawn)
+    extension(Pawn pawn)
     {
-        var posture = pawn?.GetPosture();
-        if (posture != PawnPosture.Standing)
+        public bool ShouldDuck()
         {
+            var posture = pawn?.GetPosture();
+            if (posture != PawnPosture.Standing)
+            {
+                return false;
+            }
+
+            var suppressedHediff = pawn?.health.hediffSet.GetFirstHediffOfDef(suppressed);
+            return suppressedHediff is { CurStageIndex: duckingHediffStage };
+        }
+
+        public bool ShouldCrawl()
+        {
+            var posture = pawn?.GetPosture();
+            if (posture != PawnPosture.Standing)
+            {
+                return false;
+            }
+
+            var suppressedHediff = pawn?.health.hediffSet.GetFirstHediffOfDef(suppressed);
+            return suppressedHediff is { CurStageIndex: >= proneHediffStage };
+        }
+
+        public bool ShouldDuckOrCrawl(out Hediff suppressedHediff)
+        {
+            var posture = pawn?.GetPosture();
+            if (posture == PawnPosture.Standing)
+            {
+                suppressedHediff = pawn?.health.hediffSet.GetFirstHediffOfDef(suppressed);
+                return suppressedHediff is { CurStageIndex: >= duckingHediffStage };
+            }
+
+            suppressedHediff = null;
             return false;
         }
-
-        var suppressedHediff = pawn.health.hediffSet.GetFirstHediffOfDef(suppressed);
-        return suppressedHediff is { CurStageIndex: duckingHediffStage };
-    }
-
-    public static bool ShouldCrawl(this Pawn pawn)
-    {
-        var posture = pawn?.GetPosture();
-        if (posture != PawnPosture.Standing)
-        {
-            return false;
-        }
-
-        var suppressedHediff = pawn.health.hediffSet.GetFirstHediffOfDef(suppressed);
-        return suppressedHediff is { CurStageIndex: >= proneHediffStage };
-    }
-
-    public static bool ShouldDuckOrCrawl(this Pawn pawn, out Hediff suppressedHediff)
-    {
-        var posture = pawn?.GetPosture();
-        if (posture == PawnPosture.Standing)
-        {
-            suppressedHediff = pawn.health.hediffSet.GetFirstHediffOfDef(suppressed);
-            return suppressedHediff is { CurStageIndex: >= duckingHediffStage };
-        }
-
-        suppressedHediff = null;
-        return false;
     }
 }

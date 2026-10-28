@@ -46,7 +46,7 @@ internal static class PawnRenderer_ParallelGetPreRenderResults
         {
             switch (bodyFacing.AsInt)
             {
-                case 0:
+                case 0 or 2:
                     num = 0f;
                     num2 = 0f;
                     num3 = 0f;
@@ -55,11 +55,6 @@ internal static class PawnRenderer_ParallelGetPreRenderResults
                     num = 15f;
                     num2 = -0.05f;
                     num3 = -0.1f;
-                    break;
-                case 2:
-                    num = 0f;
-                    num2 = 0f;
-                    num3 = 0f;
                     break;
                 case 3:
                     num = -15f;

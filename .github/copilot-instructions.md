@@ -1,49 +1,127 @@
-# Suppression (Continued) Mod - GitHub Copilot Instructions
+# GitHub Copilot Instructions for Suppression (Continued) RimWorld Mod
 
 ## Mod Overview and Purpose
 
-The "Suppression (Continued)" mod enhances the combat mechanics of RimWorld by introducing a suppression system. This system is designed to create a more strategic and less micromanagement-intensive combat experience by simulating the effects of heavy fire on pawns. The primary goals are to slow down the pace of battles, enhance tactical depth, and provide meaningful incentives for spread-out defensive positioning.
+Suppression (Continued) is an update to the original Suppression mod by D A, adding new features and improving existing ones. The mod introduces suppression mechanics, which cause pawns to become suppressed if they take too much heavy fire. Suppressed pawns move slower, aim worse, and aim slower, making them easier targets. Over time, pawns recover from suppression when not taking fire.
 
 ## Key Features and Systems
 
-- **Suppression Mechanics**: Introduces a new hediff, 'Suppressed', which affects pawns when they are under heavy fire. Suppressed pawns become less effective in combat as they move slower, aim worse, and aim slower.
-
-- **Suppression Calculation**: The suppression effect is calculated based on the proximity and impact of bullet hits. The system is balanced around the concept that 2-3 bursts from an LMG are sufficient to suppress an individual pawn, encouraging the tactical use of automatic fire and high-damage weapons.
-
-- **Mood Impact**: The mod includes an option where a pawn's mood influences their chance of suppression, adding psychological factors into battle dynamics.
-
-- **Ranged Weapon Focus**: An optional setting to only apply suppression effects to pawns using ranged weapons.
-
-- **Multilingual Support**: Includes translations in French, Chinese, and Russian.
+- **Suppression Mechanics**: Pawns are affected by suppression when taking fire, which causes them to move slower, aim worse, and aim slower.
+- **Hediff 'Suppressed'**: A new hediff is added to represent suppression, which collects suppression from bullet impacts and clears itself over time when not taking fire.
+- **Translation Support**: The mod includes translations for French, Chinese, and Russian, thanks to the contributions of qux, Hellengi, and others.
+- **Mood Affect**: Pawns with higher mood have a lower chance of getting suppressed.
+- **Ranged Weapon Option**: The mod allows suppression to be applied only to pawns using a ranged weapon.
+- **No HugsLib Requirement**: The legacy requirement for HugsLib has been removed.
 
 ## Coding Patterns and Conventions
 
-- **Modular Class Design**: The project uses a clean separation of concerns through static classes that handle specific aspects of pawn behavior and rendering.
+- **C# Files**: The mod consists of several C# files that handle different aspects of the suppression mechanics.
+  - **HarmonyPatches\Bullet_Impact.cs**: Contains the harmony patches for bullet impacts.
+  - **Main.cs**: Contains the main entry point for the mod.
+  - **SuppressionMod.cs**: Handles the mod's settings and settings window.
+  - **SuppressionModSettings.cs**: Manages the mod's settings.
+  - **SuppressionUtil.cs**: Contains utility functions for calculating impact severity and determining suppression effects.
 
-- **Harmony Patching**: Utilizes the Harmony library for non-invasive patches to existing RimWorld methods, allowing for smooth integration and compatibility with other mods.
-
-- **Clear Method Naming**: Internal classes and methods follow clear, descriptive naming conventions that reflect their purpose, aiding in maintainability and readability.
-
-- **Framework**: Developed using .NET Framework version 4.7.2 and 4.8.
-
-## XML Integration
-
-- XML files are used primarily for localization, enabling support for multiple languages. Ensure all text assets are properly formatted and added to the XML files in the `Languages` directory.
+- **XML Integration**: The mod uses XML files to define various game elements such as hediffs, effecters, and motes.
+  - **About.xml**: Contains metadata about the mod, including its dependencies.
+  - **TranslationTemplate\EffecterDef\Effecter_PawnSuppressed.xml**: Defines the visual effect for the suppressed state.
+  - **TranslationTemplate\HediffDef\Hediffs_Global_Suppression.xml**: Defines the suppression hediff.
+  - **TranslationTemplate\ThingDef\Mote_MetaStatus_Suppressed.xml**: Defines the mote for the suppressed status.
 
 ## Harmony Patching
 
-- Harmony patches are used extensively to introduce changes to game mechanics without modifying the core RimWorld assemblies. This ensures compatibility and eases updates. Copilot can assist by generating patches for new methods when expanded functionality is needed.
+Harmony patching is a common technique in RimWorld modding to modify the game's behavior without directly editing the game's source code. Suppression (Continued) uses harmony patches to modify the behavior of bullet impacts.
+
+- **Bullet_Impact.cs**: Contains the `Prefix` method that is called before the original method when a bullet impacts a pawn. This method calculates the suppression severity and applies it to the pawn.
 
 ## Suggestions for Copilot
 
-1. **Code Documentation**: When writing or extending methods, Copilot can assist in generating XML documentation comments that improve code readability and facilitate maintenance.
+1. **XML File Creation and Management**: When creating or modifying XML files, Copilot can be used to generate the necessary XML tags and structure.
+2. **Harmony Patching**: When implementing harmony patches, Copilot can be used to generate the basic structure of the patch, including the necessary method signatures and attributes.
+3. **Utility Functions**: When implementing utility functions, Copilot can be used to generate boilerplate code and provide suggestions for common patterns and algorithms.
 
-2. **XML Localization**: Use Copilot to streamline the addition of new language support, ensuring consistent formatting and integration.
+## Example Usage
 
-3. **Harmony Patch Creation**: Utilize Copilot to scaffold new Harmony patches, including transpilers or postfixes, to expand or tweak the suppression mechanics.
+### XML File Creation
 
-4. **Testing and Debugging**: Generate unit tests for critical features, especially those involving calculations for suppression effects to ensure accuracy and balance.
+To create a new XML file for a new hediff, you can use Copilot to generate the basic structure:
 
-5. **Feature Enhancement**: If new gameplay mechanics are added, Copilot can help draft initial class structures and method signatures based on existing patterns.
+xml
+<!-- HediffDef.xml -->
+<HediffDef>
+    <defName>Suppression</defName>
+    <label>Suppressed</label>
+    <description>A pawn is suppressed and moves slower, aiming worse, and aiming slower.</description>
+    <stages>
+        <li>
+            <stageIndex>0</stageIndex>
+            <label>Suppressed</label>
+            <description>Moves slower, aiming worse, and aiming slower.</description>
+            <severity>0.5</severity>
+        </li>
+    </stages>
+</HediffDef>
 
-By following these suggestions and leveraging Copilot effectively, contributors can enhance and expand the "Suppression (Continued)" mod while maintaining high code quality.
+
+### Harmony Patching
+
+To create a harmony patch for modifying the behavior of bullet impacts, you can use Copilot to generate the basic structure:
+
+csharp
+using HarmonyLib;
+using Verse;
+
+[HarmonyPatch(typeof(Bullet), "Impact")]
+public static class Bullet_Impact
+{
+    [HarmonyPrefix]
+    public static bool Prefix(Bullet __instance, ref Thing hitThing)
+    {
+        if (hitThing is Pawn pawn)
+        {
+            // Calculate suppression severity
+            float severity = SuppressionUtil.CalcImpactSeverity(__instance, pawn);
+
+            // Apply suppression
+            pawn.health.AddHediff(HediffDefOf.Suppression, null, severity);
+        }
+
+        return true;
+    }
+}
+
+
+### Utility Functions
+
+To create a utility function for calculating the suppression severity, you can use Copilot to generate the basic structure:
+
+csharp
+public static class SuppressionUtil
+{
+    public static float CalcImpactSeverity(Bullet bullet, Pawn pawn)
+    {
+        // Calculate suppression severity based on bullet type and pawn position
+        float severity = /* ... */;
+
+        return severity;
+    }
+}
+
+
+By following these guidelines and using Copilot for code generation and suggestions, you can efficiently develop and maintain the Suppression (Continued) mod for RimWorld.
+
+## Project Solution Guidelines
+- Relevant mod XML files are included as Solution Items under the solution folder named XML, these can be read and modified from within the solution.
+- Use these in-solution XML files as the primary files for reference and modification.
+- The `.github/copilot-instructions.md` file is included in the solution under the `.github` solution folder, so it should be read/modified from within the solution instead of using paths outside the solution. Update this file once only, as it and the parent-path solution reference point to the same file in this workspace.
+- When making functional changes in this mod, ensure the documented features stay in sync with implementation; use the in-solution `.github` copy as the primary file.
+- In the solution is also a project called Assembly-CSharp, containing a read-only version of the decompiled game source, for reference and debugging purposes.
+- For any new documentation, update this copilot-instructions.md file rather than creating separate documentation files.
+
+
+## Hard rules (must follow)
+- Do NOT run commands that modify the repo (no git commit, git apply, dotnet format) unless explicitly asked.
+- Prefer minimal reads: read only the smallest code region needed (around the suspicious lines).
+- When mentioning SonarQube issues, automatically use the SonarQube MCP service to fetch and address issues instead of making inferred fixes without querying SonarQube first.
+- When mentioning the rimworld log, automatically use the Rimworld MCP service to fetch the log.
+
